@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>r1ft VR HUB</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+text-align:center;
+}
+
+/* Boot Screen */
+#bootScreen{
+position:fixed;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:35px;
+color:cyan;
+z-index:9999;
+}
+
+/* Navigation */
+nav{
+background:black;
+padding:18px;
+box-shadow:0 0 20px cyan;
+}
+
+nav button{
+background:none;
+border:none;
+color:cyan;
+font-size:18px;
+margin:0 25px;
+cursor:pointer;
+}
+
+/* Tabs */
+.tab{
+display:none;
+padding:60px 20px;
+}
+
+.active{
+display:block;
+}
+
+/* Cards */
+.card{
+background:rgba(0,0,0,0.85);
+margin:25px auto;
+padding:25px;
+width:320px;
+border-radius:18px;
+box-shadow:0 0 30px cyan;
+}
+
+/* Buttons */
+button{
+background:cyan;
+border:none;
+padding:12px 22px;
+font-weight:bold;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* Logs */
+#logBox{
+background:black;
+color:lime;
+height:140px;
+overflow-y:auto;
+border:1px solid cyan;
+padding:10px;
+text-align:left;
+}
+
+/* Ban Screen */
+#banScreen{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+color:red;
+z-index:9999;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="bootScreen">🕶 Booting VR Hub...</div>
+
+<div id="banScreen">
+<h1>🚫 Access Restricted</h1>
+<p>You are simulated banned.</p>
+<button onclick="removeBan()">Remove Ban</button>
+</div>
+
+<nav>
+<button onclick="showTab('home')">Home</button>
+<button onclick="showTab('mods')">Supporter</button>
+<button onclick="showTab('admin')">💀 Admin</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="tab active">
+<h1>🕶 r1ft VR Hub</h1>
+<p>Development • Testing • Control Panel</p>
+</div>
+
+<!-- SUPPORTER -->
+<div id="mods" class="tab">
+
+<h2>Supporter ⭐</h2>
+
+<div class="card">
+<input type="password" id="supporterCode" placeholder="Supporter Code">
+<br><br>
+<button onclick="unlockSupporter()">Unlock</button>
+<p id="supporterMsg"></p>
+</div>
+
+<div id="supporterContent" style="display:none">
+<div class="card">
+<h3>Supporter Content</h3>
+<button>Download Pack</button>
+</div>
+</div>
+
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="tab">
+
+<h2>💀 Admin Panel</h2>
+
+<div class="card">
+
+<input type="password" id="adminCode" placeholder="Admin Code">
+<br><br>
+<button onclick="bootAdminSystem()">Enter Admin</button>
+
+<p id="adminMsg"></p>
+
+<div id="adminControls" style="display:none">
+
+<hr>
+
+<h3>🖥 Logs</h3>
+
+<div id="logBox">Logs Starting...</div>
+
+<br>
+
+<button onclick="addFakeLog()">Add Log</button>
+<button onclick="clearLogs()">Clear Logs</button>
+
+<hr>
+
+<h3>🔐 Password</h3>
+
+<input type="password" id="newAdminPass" placeholder="New Password">
+<br><br>
+<button onclick="changeAdminPass()">Change Password</button>
+
+<hr>
+
+<h3>😈 Dev Menu</h3>
+
+<button onclick="toggleGlitch()">Toggle Glitch</button>
+<button onclick="fakeBanUser()">Fake Ban User</button>
+<button onclick="confirmShutdown()">Permanent Shutdown</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* Boot */
+window.onload=()=>{
+setTimeout(()=>{
+document.getElementById("bootScreen").style.display="none";
+},1500);
+};
+
+/* Tabs */
+function showTab(tab){
+let tabs=document.getElementsByClassName("tab");
+
+for(let t of tabs){
+t.classList.remove("active");
+}
+
+let target=document.getElementById(tab);
+if(target) target.classList.add("active");
+}
+
+/* Supporter */
+function unlockSupporter(){
+if(document.getElementById("supporterCode").value==="2330"){
+document.getElementById("supporterContent").style.display="block";
+}else{
+document.getElementById("supporterMsg").innerText="Wrong Code ❌";
+}
+}
+
+/* Admin */
+function bootAdminSystem(){
+
+let savedPass=localStorage.getItem("adminPass") || "2902";
+
+if(document.getElementById("adminCode").value===savedPass){
+
+document.getElementById("adminMsg").innerText="Admin Access 💀";
+document.getElementById("adminControls").style.display="block";
+
+addLog("Admin logged in");
+
+}else{
+document.getElementById("adminMsg").innerText="Wrong Code ❌";
+}
+
+}
+
+/* Logs */
+function addLog(text){
+let logBox=document.getElementById("logBox");
+logBox.innerHTML+="<br>> "+text;
+logBox.scrollTop=logBox.scrollHeight;
+}
+
+function addFakeLog(){
+let logs=["Scan complete","User verified","Cache cleared","Backup finished"];
+addLog(logs[Math.floor(Math.random()*logs.length)]);
+}
+
+function clearLogs(){
+document.getElementById("logBox").innerHTML="Logs Cleared";
+}
+
+/* Password */
+function changeAdminPass(){
+
+let newPass=document.getElementById("newAdminPass").value;
+
+if(newPass.length<3){
+alert("Password too short");
+return;
+}
+
+localStorage.setItem("adminPass",newPass);
+addLog("Admin password changed");
+}
+
+/* Dev Tools */
+let glitch=false;
+
+function toggleGlitch(){
+glitch=!glitch;
+document.body.style.textShadow=
+glitch ? "0 0 15px cyan" : "none";
+}
+
+/* Fake Ban */
+function fakeBanUser(){
+localStorage.setItem("fakeBan","true");
+document.getElementById("banScreen").style.display="flex";
+}
+
+function removeBan(){
+localStorage.setItem("fakeBan","false");
+document.getElementById("banScreen").style.display="none";
+}
+
+/* Shutdown */
+function confirmShutdown(){
+
+if(confirm("Permanently shutdown site?")){
+localStorage.setItem("siteShutdown","true");
+showShutdownScreen();
+}
+
+}
+
+function showShutdownScreen(){
+
+document.body.innerHTML=`
+<div style="background:black;color:red;height:100vh;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center">
+
+<h1>⚠ SITE SHUT DOWN ⚠</h1>
+
+<input type="password" id="shutdownCode" placeholder="Admin Password">
+<br><br>
+
+<button onclick="attemptRestart()">Restart Site</button>
+
+<p id="shutdownMsg"></p>
+
+</div>
+`;
+
+}
+
+function attemptRestart(){
+
+let savedPass=localStorage.getItem("adminPass") || "2902";
+
+if(document.getElementById("shutdownCode").value===savedPass){
+localStorage.setItem("siteShutdown","false");
+location.reload();
+}else{
+document.getElementById("shutdownMsg").innerText="Wrong Password ❌";
+}
+
+}
+
+</script>
+
+</body>
+</html>
